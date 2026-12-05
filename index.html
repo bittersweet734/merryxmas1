@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Magical Christmas Gift</title>
+  <!-- Tailwind CSS for responsive layout & utility classes -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Mountains of Christmas (festive headings) & Inter (clean readable letters) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. CHRISTMAS THEME VARIABLES & CUSTOM ANIMATIONS
+       ========================================================================== */
+    :root {
+      --crimson-dark: #4a0812;
+      --crimson-main: #8b1122;
+      --pine-dark: #09261b;
+      --pine-main: #134632;
+      --gold-light: #fde68a;
+      --gold-main: #f59e0b;
+      --cream-paper: #fffdf7;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #184e38 0%, #0a291d 45%, #2b070e 100%);
+      color: #fffdf7;
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    .font-christmas {
+      font-family: 'Mountains of Christmas', cursive;
+    }
+
+    /* Twinkling Top String Lights */
+    .light-bulb {
+      width: 12px;
+      height: 18px;
+      border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+      animation: twinkle 2s infinite alternate ease-in-out;
+    }
+    .light-bulb:nth-child(odd) {
+      animation-delay: 0.7s;
+    }
+    .light-bulb:nth-child(3n) {
+      animation-delay: 1.3s;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.92); filter: brightness(0.8); }
+      100% { opacity: 1; transform: scale(1.1); filter: brightness(1.35); }
+    }
+
+    /* Floating & Glowing Gift Box on Loading Screen */
+    @keyframes floatGift {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-14px) rotate(2deg); }
+    }
+    .animate-float-gift {
+      animation: floatGift 3s ease-in-out infinite;
+    }
+
+    /* Screen Shake when catching Coal in Level 4+ */
+    @keyframes screenShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .shake-effect {
+      animation: screenShake 0.35s ease-in-out;
+    }
+
+    /* Warm Golden Screen Flash upon winning Level 5 */
+    @keyframes goldenWinGlow {
+      0% { opacity: 0; }
+      40% { opacity: 0.85; }
+      100% { opacity: 0; }
+    }
+    .win-flash-active {
+      animation: goldenWinGlow 1.6s ease-out forwards;
+    }
+
+    /* 3D Hover Tilt & Golden Glow on the 3 Christmas Cards */
+    .christmas-card {
+      perspective: 1000px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+    .christmas-card:hover {
+      transform: translateY(-12px) scale(1.03);
+      box-shadow: 0 20px 40px -10px rgba(245, 158, 11, 0.45), 0 0 25px rgba(253, 230, 138, 0.3);
+    }
+    .christmas-card:active {
+      transform: scale(0.98);
+    }
+
+    /* Wax Seal Pulse */
+    @keyframes sealPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6); }
+      50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+    }
+    .wax-seal {
+      animation: sealPulse 2.4s infinite;
+    }
+
+    /* Equalizer Bars for Audio Visualizer inside Letter Modal */
+    .eq-bar {
+      width: 4px;
+      background: #b91c1c;
+      border-radius: 9999px;
+      animation: eqBounce 0.8s ease-in-out infinite alternate;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.1s; }
+    .eq-paused .eq-bar {
+      animation-play-state: paused;
+      height: 5px !important;
+    }
+
+    @keyframes eqBounce {
+      0% { height: 5px; }
+      100% { height: 18px; }
+    }
+
+    /* Custom Scrollbar for Long Letters */
+    .letter-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .letter-scroll::-webkit-scrollbar-track {
+      background: rgba(180, 140, 90, 0.1);
+      border-radius: 10px;
+    }
+    .letter-scroll::-webkit-scrollbar-thumb {
+      background: rgba(180, 83, 9, 0.35);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="relative min-h-screen flex flex-col justify-between">
+
+  <!-- ========================================================================
+       AUDIO PLACEHOLDERS (EASY TO REPLACE WITH YOUR OWN .MP3 FILES)
+       Simply put your MP3 files in the same folder as this HTML file, or update
+       the src="..." paths below!
+       ======================================================================== -->
+  <!-- 1. Background Intro Song (Plays after clicking Open Gift & between cards) -->
+  <audio id="audio-intro" src="star ng pasko.mp3" loop preload="auto"></audio>
+
+  <!-- 2. Card 1 Song (Plays when Card 1 is opened) -->
+  <audio id="audio-card-1" src="Ngayong Pasko Magniningning Ang Pilipino.mp3" loop preload="auto"></audio>
+
+  <!-- 3. Card 2 Song (Plays when Card 2 is opened) -->
+  <audio id="audio-card-2" src="Just Love Ngayong Christmas.mp3" loop preload="auto"></audio>
+
+  <!-- 4. Card 3 Song (Plays when Card 3 is opened) -->
+  <audio id="audio-card-3" src="Family is Forever.mp3" loop preload="auto"></audio>
+
+
+  <!-- ========================================================================
+       CONTINUOUS BACKGROUND SNOWFALL CANVAS
+       ======================================================================== -->
+  <canvas id="snow-canvas" class="fixed inset-0 pointer-events-none z-10"></canvas>
+
+  <!-- Golden Reward Screen Overlay (Flashes when Level 5 is completed) -->
+  <div id="win-glow-overlay" class="fixed inset-0 pointer-events-none z-40 opacity-0 bg-gradient-to-b from-amber-200 via-yellow-300 to-amber-500"></div>
+
+  <!-- Festive String Lights Top Decoration -->
+  <div class="fixed top-0 left-0 right-0 z-20 pointer-events-none flex justify-around px-2 pt-1 overflow-hidden" aria-hidden="true">
+    <div class="light-bulb bg-red-500 shadow-[0_0_12px_#ef4444]"></div>
+    <div class="light-bulb bg-amber-400 shadow-[0_0_12px_#fbbf24]"></div>
+    <div class="light-bulb bg-emerald-400 shadow-[0_0_12px_#34d399]"></div>
+    <div class="light-bulb bg-sky-400 shadow-[0_0_12px_#38bdf8]"></div>
+    <div class="light-bulb bg-red-500 shadow-[0_0_12px_#ef4444]"></div>
+    <div class="light-bulb bg-amber-400 shadow-[0_0_12px_#fbbf24]"></div>
+    <div class="light-bulb bg-emerald-400 shadow-[0_0_12px_#34d399]"></div>
+    <div class="light-bulb bg-rose-400 shadow-[0_0_12px_#fb7185]"></div>
+    <div class="light-bulb bg-amber-400 shadow-[0_0_12px_#fbbf24] hidden sm:block"></div>
+    <div class="light-bulb bg-emerald-400 shadow-[0_0_12px_#34d399] hidden sm:block"></div>
+    <div class="light-bulb bg-red-500 shadow-[0_0_12px_#ef4444] hidden md:block"></div>
+    <div class="light-bulb bg-sky-400 shadow-[0_0_12px_#38bdf8] hidden md:block"></div>
+  </div>
+
+  <!-- Top Floating Audio Mute / Unmute Button -->
+  <header class="fixed top-3 right-3 sm:top-4 sm:right-4 z-30 flex items-center gap-2 max-w-[calc(100vw-1.5rem)]">
+    <div id="now-playing-pill" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur-md border border-amber-300/30 text-xs text-amber-100 shadow-lg">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+      <span id="now-playing-label" class="truncate max-w-[180px]">Christmas Ambience</span>
+    </div>
+    <button id="mute-toggle-btn" title="Toggle Sound" class="p-3 rounded-full bg-red-900/80 hover:bg-red-800 text-amber-200 border border-amber-400/40 shadow-lg backdrop-blur-md transition transform hover:scale-105 active:scale-95 shrink-0">
+      <!-- Speaker On Icon -->
+      <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+      </svg>
+      <!-- Speaker Muted Icon -->
+      <svg id="icon-sound-off" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+      </svg>
+    </button>
+  </header>
+
+
+  <!-- ========================================================================
+       STAGE 1: FULL-SCREEN LOADING SCREEN & INTRO AUDIO UNLOCK
+       ======================================================================== -->
+  <section id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 sm:p-6 text-center bg-gradient-to-b from-[#2b060d] via-[#133a2a] to-[#081d15] transition-opacity duration-700 overflow-y-auto">
+    <!-- Decorative Radial Glow -->
+    <div class="absolute w-64 h-64 sm:w-96 sm:h-96 rounded-full bg-amber-400/15 blur-3xl pointer-events-none"></div>
+
+    <!-- Animated SVG Christmas Gift Box -->
+    <div class="relative mb-4 sm:mb-6 animate-float-gift">
+      <svg class="w-24 h-24 sm:w-36 sm:h-36 drop-shadow-[0_12px_25px_rgba(245,158,11,0.45)]" viewBox="0 0 120 120" fill="none">
+        <!-- Box Base -->
+        <rect x="22" y="52" width="76" height="54" rx="8" fill="#B91C1C" stroke="#FDE68A" stroke-width="2.5"/>
+        <!-- Vertical Gold Ribbon -->
+        <rect x="52" y="52" width="16" height="54" fill="#F59E0B"/>
+        <!-- Box Lid -->
+        <rect x="16" y="38" width="88" height="16" rx="5" fill="#DC2626" stroke="#FDE68A" stroke-width="2.5"/>
+        <rect x="52" y="38" width="16" height="16" fill="#FBBF24"/>
+        <!-- Ribbon Bow -->
+        <path d="M60 38C45 38 34 24 44 16C52 10 60 26 60 38Z" fill="#F59E0B" stroke="#FEF3C7" stroke-width="2"/>
+        <path d="M60 38C75 38 86 24 76 16C68 10 60 26 60 38Z" fill="#F59E0B" stroke="#FEF3C7" stroke-width="2"/>
+        <!-- Sparkles -->
+        <circle cx="24" cy="24" r="3" fill="#FDE68A"/>
+        <circle cx="98" cy="28" r="2.5" fill="#FDE68A"/>
+        <circle cx="92" cy="14" r="2" fill="#FFF"/>
+      </svg>
+    </div>
+
+    <h1 class="font-christmas text-3xl sm:text-6xl font-bold text-amber-200 tracking-wide drop-shadow-md mb-2 px-2">
+      A Special Christmas Surprise
+    </h1>
+    <p id="loading-status-text" class="text-amber-100/80 text-xs sm:text-base mb-5 sm:mb-6 max-w-md px-2">
+      Wrapping your letters & tuning the holiday bells...
+    </p>
+
+    <!-- Progress Bar -->
+    <div id="loading-bar-container" class="w-64 sm:w-80 h-3 bg-black/40 rounded-full overflow-hidden border border-amber-300/30 p-0.5 mb-6">
+      <div id="loading-progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-red-500 via-amber-400 to-emerald-400 transition-all duration-200"></div>
+    </div>
+
+    <!-- Name Entry Form & Enter Button (Appears once loading bar reaches 100%) -->
+    <div id="name-entry-wrapper" class="hidden flex-col items-center w-full max-w-sm gap-3 animate-fade-in">
+      <div class="w-full relative">
+        <input
+          type="text"
+          id="recipient-name-input"
+          maxlength="30"
+          placeholder="Enter your name to unwrap..."
+          autocomplete="off"
+          class="w-full px-5 py-3.5 rounded-full text-center text-base sm:text-lg font-medium bg-white/95 text-red-950 placeholder-red-900/45 border-2 border-amber-300 focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-400/35 shadow-xl transition"
+        />
+        <p id="name-error-hint" class="hidden text-xs text-amber-200 mt-1.5 font-medium">
+          ✨ Please type your name first (or press Start again to continue as Friend)
+        </p>
+      </div>
+
+      <button id="enter-app-btn" class="w-full justify-center px-8 py-4 rounded-full font-bold text-base sm:text-lg text-red-950 bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 hover:from-amber-200 hover:to-yellow-100 shadow-[0_0_30px_rgba(251,191,36,0.65)] transition transform hover:scale-105 active:scale-95 flex items-center gap-2.5 cursor-pointer">
+        <span>Open Your Gift</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+
+  <!-- ========================================================================
+       STAGE 2: 5-LEVEL MINI-GAME ("CATCH THE FALLING STARS & ORNAMENTS")
+       ======================================================================== -->
+  <main id="game-section" class="hidden relative z-20 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 pt-14 sm:pt-12 pb-6 w-full max-w-4xl mx-auto transition-opacity duration-700">
+    
+    <!-- Header Title -->
+    <div class="text-center mb-2.5 sm:mb-3 px-2">
+      <span id="game-player-greeting" class="inline-block px-3.5 py-1 rounded-full text-xs font-semibold tracking-wider uppercase bg-amber-400/20 text-amber-200 border border-amber-300/30 mb-1">
+        Holiday Challenge
+      </span>
+      <h2 class="font-christmas text-3xl sm:text-5xl text-amber-200 drop-shadow">
+        Catch the Falling Stars!
+      </h2>
+      <p class="text-xs sm:text-sm text-emerald-100/85 mt-0.5">
+        Complete all <strong class="text-amber-300">5 Levels</strong> to unlock your 3 Christmas Cards!
+      </p>
+    </div>
+
+    <!-- Game HUD (Level, Progress, Objective) -->
+    <div class="w-full max-w-2xl grid grid-cols-3 gap-1.5 sm:gap-4 mb-2.5 sm:mb-3 bg-black/40 backdrop-blur-md border border-amber-300/25 rounded-2xl p-2 sm:p-3.5 shadow-xl">
+      <!-- Current Level -->
+      <div class="flex flex-col items-center justify-center bg-red-950/60 rounded-xl py-1.5 px-2 border border-red-400/20">
+        <span class="text-[10px] sm:text-xs uppercase tracking-wider text-amber-200/75">Level</span>
+        <span class="text-lg sm:text-2xl font-bold text-amber-300"><span id="hud-level">1</span> <span class="text-xs sm:text-sm font-normal text-amber-100/60">/ 5</span></span>
+      </div>
+
+      <!-- Caught Score -->
+      <div class="flex flex-col items-center justify-center bg-emerald-950/60 rounded-xl py-1.5 px-2 border border-emerald-400/20">
+        <span class="text-[10px] sm:text-xs uppercase tracking-wider text-emerald-200/75">Caught</span>
+        <span class="text-lg sm:text-2xl font-bold text-white"><span id="hud-score">0</span> <span class="text-xs sm:text-sm font-normal text-emerald-200/60">/ <span id="hud-target">5</span></span></span>
+      </div>
+
+      <!-- Level Rule / Tip -->
+      <div class="flex flex-col items-center justify-center bg-amber-950/50 rounded-xl py-1.5 px-2 border border-amber-400/20 text-center">
+        <span class="text-[10px] sm:text-xs uppercase tracking-wider text-amber-200/75">Status</span>
+        <span id="hud-tip" class="text-xs sm:text-sm font-semibold text-amber-200 leading-tight">Catch 5 Stars!</span>
+      </div>
+    </div>
+
+    <!-- Interactive Game Arena Container -->
+    <div id="game-arena" class="relative w-full max-w-2xl h-[56dvh] sm:h-[58dvh] min-h-[320px] max-h-[540px] rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-amber-300/40 bg-gradient-to-b from-[#071921]/90 via-[#0e2d25]/90 to-[#290910]/95 shadow-[0_15px_50px_rgba(0,0,0,0.65)] touch-none cursor-ew-resize">
+      
+      <!-- Canvas where Santa Hat, Falling Ornaments & Particle Bursts render -->
+      <canvas id="game-canvas" class="block w-full h-full"></canvas>
+
+      <!-- Level-Up / Start Overlay Banner inside the Game Arena -->
+      <div id="level-banner" class="absolute inset-0 flex flex-col items-center justify-center bg-black/65 backdrop-blur-sm p-4 sm:p-6 text-center transition-opacity duration-300">
+        <div id="banner-badge" class="px-3.5 py-1 rounded-full bg-amber-400/25 border border-amber-300/50 text-amber-200 text-xs font-bold uppercase tracking-widest mb-2">
+          Level 1 of 5
+        </div>
+        <h3 id="banner-title" class="font-christmas text-3xl sm:text-5xl text-amber-200 mb-2 drop-shadow">
+          Ready to Catch?
+        </h3>
+        <p id="banner-desc" class="text-xs sm:text-base text-white/90 max-w-sm mb-4 sm:mb-5">
+          Move your mouse or slide your finger left & right to catch <strong>5 stars</strong> in your Santa hat!
+        </p>
+        <button id="start-level-btn" class="px-6 py-3 rounded-full text-sm sm:text-base font-bold text-red-950 bg-gradient-to-r from-amber-300 to-yellow-200 hover:from-amber-200 hover:to-white shadow-lg transform transition hover:scale-105 active:scale-95 cursor-pointer">
+          Start Level 1
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Controls Hint & Quick Skip Option -->
+    <div class="w-full max-w-2xl flex items-center justify-between gap-2 mt-2.5 sm:mt-3 px-1 text-[11px] sm:text-xs text-amber-100/70">
+      <span>Move: Mouse, Touch Drag, or ← / → Keys</span>
+      <button id="skip-game-btn" class="py-1.5 px-2 underline hover:text-amber-300 transition cursor-pointer shrink-0">
+        Skip to Cards →
+      </button>
+    </div>
+  </main>
+
+
+  <!-- ========================================================================
+       STAGE 3: 3 CHRISTMAS LETTER CARDS SELECTION (REWARD AFTER LEVEL 5)
+       ======================================================================== -->
+  <section id="cards-section" class="hidden relative z-20 flex-1 flex flex-col items-center justify-center px-4 sm:px-8 pt-16 sm:pt-14 pb-10 w-full max-w-6xl mx-auto transition-opacity duration-700">
+    
+    <!-- Celebration Heading -->
+    <div class="text-center max-w-2xl mb-6 sm:mb-10">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs sm:text-sm font-semibold mb-3 shadow">
+        <span>✨ All 5 Levels Completed! ✨</span>
+      </div>
+      <h2 id="cards-personalized-heading" class="font-christmas text-3xl sm:text-6xl text-amber-200 drop-shadow-md mb-2">
+        Choose a Christmas Card
+      </h2>
+      <p class="text-xs sm:text-base text-emerald-100/90">
+        Tap Any Card
+      </p>
+    </div>
+
+    <!-- 3 Interactive Christmas Cards Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-8 w-full max-w-5xl">
+      
+      <!-- CARD 1 -->
+      <button onclick="openLetterCard(0)" class="christmas-card group relative flex flex-col items-center text-center rounded-3xl p-6 sm:p-8 bg-gradient-to-b from-[#991b1b] via-[#7f1d1d] to-[#450a0a] border-2 border-amber-300/50 shadow-2xl cursor-pointer overflow-hidden">
+        <!-- Decorative Corner Gold Frame -->
+        <div class="absolute inset-2.5 rounded-2xl border border-amber-300/25 pointer-events-none"></div>
+        <!-- Card Number Tag -->
+        <span class="text-xs font-bold uppercase tracking-widest text-amber-300/80 mb-4">Card No. 01</span>
+        
+        <!-- Festive Card Icon -->
+        <div class="w-20 h-20 rounded-full bg-amber-400/15 border border-amber-300/40 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+          <svg class="w-10 h-10 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l-4 4m4-4l4 4m-4 14l-4-4m4 4l4-4M3 12h18M3 12l4-4m-4 4l4 4m14-4l-4-4m4 4l-4 4"/>
+          </svg>
+        </div>
+
+        <h3 id="card-preview-title-0" class="font-christmas text-3xl text-amber-100 mb-2">
+          First Letter
+        </h3>
+        <p class="text-xs sm:text-sm text-amber-100/75 mb-6">
+          Card
+        </p>
+
+        <!-- Wax Seal Button Visual -->
+        <div class="wax-seal mt-auto w-12 h-12 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center text-red-950 font-bold shadow-lg">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+          </svg>
+        </div>
+      </button>
+
+      <!-- CARD 2 -->
+      <button onclick="openLetterCard(1)" class="christmas-card group relative flex flex-col items-center text-center rounded-3xl p-6 sm:p-8 bg-gradient-to-b from-[#14532d] via-[#0f3d21] to-[#052e16] border-2 border-amber-300/50 shadow-2xl cursor-pointer overflow-hidden">
+        <div class="absolute inset-2.5 rounded-2xl border border-amber-300/25 pointer-events-none"></div>
+        <span class="text-xs font-bold uppercase tracking-widest text-amber-300/80 mb-4">Card No. 02</span>
+        
+        <div class="w-20 h-20 rounded-full bg-amber-400/15 border border-amber-300/40 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+          <svg class="w-10 h-10 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+        </div>
+
+        <h3 id="card-preview-title-1" class="font-christmas text-3xl text-amber-100 mb-2">
+          Second Letter
+        </h3>
+        <p class="text-xs sm:text-sm text-emerald-100/75 mb-6">
+          Card
+        </p>
+
+        <div class="wax-seal mt-auto w-12 h-12 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center text-emerald-950 font-bold shadow-lg">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/>
+          </svg>
+        </div>
+      </button>
+
+      <!-- CARD 3 -->
+      <button onclick="openLetterCard(2)" class="christmas-card group relative flex flex-col items-center text-center rounded-3xl p-6 sm:p-8 bg-gradient-to-b from-[#78350f] via-[#5c280b] to-[#3b1704] border-2 border-amber-300/50 shadow-2xl cursor-pointer overflow-hidden">
+        <div class="absolute inset-2.5 rounded-2xl border border-amber-300/25 pointer-events-none"></div>
+        <span class="text-xs font-bold uppercase tracking-widest text-amber-300/80 mb-4">Card No. 03</span>
+        
+        <div class="w-20 h-20 rounded-full bg-amber-400/15 border border-amber-300/40 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+          <svg class="w-10 h-10 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+          </svg>
+        </div>
+
+        <h3 id="card-preview-title-2" class="font-christmas text-3xl text-amber-100 mb-2">
+          Third Letter 
+        </h3>
+        <p class="text-xs sm:text-sm text-amber-100/75 mb-6">
+          Card
+        </p>
+
+        <div class="wax-seal mt-auto w-12 h-12 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center text-amber-950 font-bold shadow-lg">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V7.82l8-1.6v5.894A4.37 4.37 0 0015 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V3z"/>
+          </svg>
+        </div>
+      </button>
+
+    </div>
+
+    <!-- Replay Mini-Game Button -->
+    <button id="replay-game-btn" class="mt-10 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-amber-200 bg-black/35 hover:bg-black/55 border border-amber-300/30 transition cursor-pointer">
+      ↺ Play the 5-Level Star Catcher Again
+    </button>
+  </section>
+
+
+  <!-- ========================================================================
+       STAGE 4: LETTER MODAL POPUP (WITH INDIVIDUAL SONG SWITCHER)
+       ======================================================================== -->
+  <div id="letter-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md transition-opacity duration-300 opacity-0">
+    <div id="letter-paper" class="relative w-full max-w-xl rounded-2xl sm:rounded-3xl bg-[#fffdf7] text-stone-800 border-4 border-amber-400/80 shadow-[0_25px_70px_rgba(0,0,0,0.85)] p-4 sm:p-9 transform scale-95 transition-transform duration-300 flex flex-col max-h-[86dvh] sm:max-h-[88dvh]">
+      
+      <!-- Top Decorative Ribbon & Close Button -->
+      <div class="flex items-center justify-between border-b border-amber-200 pb-4 mb-4">
+        <!-- Song Playing Indicator -->
+        <div id="modal-eq" class="flex items-center gap-2.5 bg-red-50 border border-red-200 px-3 py-1.5 rounded-full">
+          <div class="flex items-end gap-1 h-4">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+          </div>
+          <span id="modal-song-name" class="text-xs font-semibold text-red-800 truncate max-w-[160px] sm:max-w-[230px]">
+            Playing Card Song...
+          </span>
+        </div>
+
+        <!-- Close Letter Button -->
+        <button id="close-letter-btn" class="p-2 rounded-full bg-stone-200/80 hover:bg-red-100 text-stone-700 hover:text-red-700 transition cursor-pointer" title="Close Letter">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Letter Header -->
+      <div class="mb-4">
+        <span id="modal-card-tag" class="text-xs font-bold uppercase tracking-widest text-red-700">
+          Christmas Letter #1
+        </span>
+        <h3 id="modal-letter-title" class="font-christmas text-3xl sm:text-4xl text-red-900 mt-1">
+          [Letter 1 Title Placeholder]
+        </h3>
+      </div>
+
+      <!-- Scrollable Letter Message Body -->
+      <div id="modal-letter-body" class="letter-scroll overflow-y-auto pr-2 text-sm sm:text-base leading-relaxed text-stone-700 whitespace-pre-line flex-1">
+        <!-- Populated dynamically from LETTERS_DATA below -->
+      </div>
+
+      <!-- Letter Footer & Return Button -->
+      <div class="mt-6 pt-4 border-t border-amber-200 flex items-center justify-between">
+        <span id="modal-letter-signoff" class="font-christmas text-2xl text-red-800">
+          Merry Christmas!
+        </span>
+        <button id="back-to-cards-btn" class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-red-700 to-red-900 hover:from-red-600 hover:to-red-800 shadow transition cursor-pointer">
+          Back to 3 Cards
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ========================================================================
+       JAVASCRIPT: LETTERS PLACEHOLDERS, AUDIO ENGINE, SNOWFALL & 5-LEVEL GAME
+       ======================================================================== -->
+  <script>
+    /* ==========================================================================
+       1. EASY-TO-EDIT PLACEHOLDERS FOR YOUR 3 LETTERS & SONGS
+       Use {NAME} anywhere in the title or message, and it will automatically be
+       replaced with the name the user entered on the loading screen!
+       To change the actual MP3 files, replace 'card1-song.mp3', 'card2-song.mp3',
+       'card3-song.mp3', and 'intro-song.mp3' in the <audio> tags at the top.
+       ========================================================================== */
+    const INTRO_SONG_TITLE = " (star ng pasko.mp3)";
+    let recipientName = "Friend";
+
+    const LETTERS_DATA = [
+      {
+        cardTag: "Christmas Card #1",
+        previewTitle: "Merry Christmas", // Shown on the front of Card 1
+        title: "Merry Christmas, {NAME}", // Shown when Card 1 opens
+        songTitle: " (Ngayong Pasko Magniningning Ang Pilipino.mp3)",
+        audioElementId: "audio-card-1",
+        fallbackNoteFreq: 523.25, // C5 chime fallback if MP3 is missing
+        message: `Dear {NAME},\n\nHello, {NAME}!\n\nI hope this Christmas brings you happiness, peace, and countless blessings. Always remember na you are appreciated, and you deserve all the good things in life.\n\nMay your day be filled with love, laughter, and beautiful memories. Enjoy the holidays and keep smiling!\n\nWishing you a wonderful Christmas!, {NAME}.`,
+        signOff: "With love, Lander"
+      },
+      {
+        cardTag: "Christmas Card #2",
+        previewTitle: "Merry Christmas", // Shown on the front of Card 2
+        title: "Merry Christmas, {NAME}",
+        songTitle: " (Just Love Ngayong Christmas.mp3)",
+        audioElementId: "audio-card-2",
+        fallbackNoteFreq: 659.25, // E5 chime fallback if MP3 is missing
+        message: `Hello {NAME},\n\nhi, {NAME}!\n\nNgayong Christmas, I wish you nothing but happiness, good health, and success. Sana matupad ang mga wishes and dreams mo, and may you always find reasons to smile.\n\nEnjoy this special season with the people who make you happy. Stay safe and God bless!\n\nHave a joyful Christmas!, {NAME}!`,
+        signOff: "Warmly, Lander"
+      },
+      {
+        cardTag: "Christmas Card #3",
+        previewTitle: "Merry Christmas", // Shown on the front of Card 3
+        title: "Merry Christmas, {NAME}",
+        songTitle: " (Family is Forever.mp3)",
+        audioElementId: "audio-card-3",
+        fallbackNoteFreq: 783.99, // G5 chime fallback if MP3 is missing
+        message: `Dearest {NAME},\n\n hello, {NAME}!\n\nAs this year comes to an end, I hope you never forget how strong and amazing you are. Whatever challenges you faced this year, I hope you continue to stay positive and never lose hope.\n\nMay this Christmas bring you new reasons to smile, more opportunities, and endless blessings.\n\nAlways take care of yourself and enjoy this special season!, {NAME}!`,
+        signOff: "Merry Christmas, Lander"
+      }
+    ];
+
+    // Helper to replace {NAME} placeholders with the entered name
+    function personalizeText(text) {
+      return text.replace(/\{NAME\}/g, recipientName);
+    }
+
+    // Sync card front preview titles with LETTERS_DATA
+    LETTERS_DATA.forEach((item, idx) => {
+      const el = document.getElementById(`card-preview-title-${idx}`);
+      if (el) el.textContent = item.previewTitle;
+    });
+
+
+    /* ==========================================================================
+       2. HYBRID AUDIO SYSTEM (REAL MP3 + BUILT-IN CHRISTMAS CHIME FALLBACK)
+       ========================================================================== */
+    let isMuted = false;
+    let currentPlayingType = "none"; // 'intro' | 'card' | 'none'
+    let currentCardIdx = -1;
+    let synthInterval = null;
+    let audioCtx = null;
+
+    const introAudioEl = document.getElementById("audio-intro");
+    const cardAudioEls = [
+      document.getElementById("audio-card-1"),
+      document.getElementById("audio-card-2"),
+      document.getElementById("audio-card-3")
+    ];
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function stopAllAudio() {
+      introAudioEl.pause();
+      cardAudioEls.forEach(el => {
+        el.pause();
+        el.currentTime = 0;
+      });
+      if (synthInterval) {
+        clearInterval(synthInterval);
+        synthInterval = null;
+      }
+    }
+
+    // Gentle Christmas music-box melody fallback when MP3 files are not yet added
+    function startFallbackMelody(type, cardIdx = 0) {
+      if (synthInterval) clearInterval(synthInterval);
+      ensureAudioContext();
+      if (!audioCtx) return;
+
+      const melodies = {
+        intro: [392.0, 493.88, 587.33, 493.88, 523.25, 493.88, 392.0, 329.63], // Festive Waltz
+        card0: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 783.99], // Warm Carol
+        card1: [659.25, 659.25, 659.25, 523.25, 659.25, 783.99, 392.0, 523.25], // Jingle Bell Chime
+        card2: [392.0, 440.0, 392.0, 329.63, 392.0, 440.0, 392.0, 329.63]    // Silent Night Lullaby
+      };
+
+      const notes = type === "intro" ? melodies.intro : (melodies[`card${cardIdx}`] || melodies.card0);
+      let step = 0;
+
+      synthInterval = setInterval(() => {
+        if (isMuted || !audioCtx) return;
+        const freq = notes[step % notes.length];
+        step++;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.045, now + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.68);
+      }, 650);
+    }
+
+    function playCatchSfx(kind) {
+      if (isMuted) return;
+      ensureAudioContext();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      if (kind === "coal") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.22);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      } else if (kind === "gold") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(783.99, now);
+        osc.frequency.setValueAtTime(1046.5, now + 0.08);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+      } else {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(659.25, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      }
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.34);
+    }
+
+    function updateAudioUI(labelText, isPlaying) {
+      document.getElementById("now-playing-label").textContent = labelText;
+      document.getElementById("modal-song-name").textContent = labelText;
+      const eq = document.getElementById("modal-eq");
+      if (isPlaying && !isMuted) {
+        eq.classList.remove("eq-paused");
+      } else {
+        eq.classList.add("eq-paused");
+      }
+    }
+
+    function playIntroSong() {
+      stopAllAudio();
+      currentPlayingType = "intro";
+      currentCardIdx = -1;
+      updateAudioUI(INTRO_SONG_TITLE, true);
+
+      introAudioEl.muted = isMuted;
+      const playPromise = introAudioEl.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          // Fallback to built-in music box if intro-song.mp3 isn't present yet
+          startFallbackMelody("intro");
+        });
+      }
+    }
+
+    function playCardSong(cardIndex) {
+      stopAllAudio();
+      currentPlayingType = "card";
+      currentCardIdx = cardIndex;
+
+      const cardData = LETTERS_DATA[cardIndex];
+      const audioEl = cardAudioEls[cardIndex];
+      updateAudioUI(cardData.songTitle, true);
+
+      if (audioEl) {
+        audioEl.muted = isMuted;
+        const playPromise = audioEl.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(() => {
+            // Fallback to built-in music box if cardX-song.mp3 isn't present yet
+            startFallbackMelody("card", cardIndex);
+          });
+        }
+      } else {
+        startFallbackMelody("card", cardIndex);
+      }
+    }
+
+    // Global Mute / Unmute Toggle Button
+    document.getElementById("mute-toggle-btn").addEventListener("click", () => {
+      isMuted = !isMuted;
+      introAudioEl.muted = isMuted;
+      cardAudioEls.forEach(el => { el.muted = isMuted; });
+
+      document.getElementById("icon-sound-on").classList.toggle("hidden", isMuted);
+      document.getElementById("icon-sound-off").classList.toggle("hidden", !isMuted);
+
+      const currentLabel = currentPlayingType === "card" && currentCardIdx >= 0
+        ? LETTERS_DATA[currentCardIdx].songTitle
+        : INTRO_SONG_TITLE;
+      updateAudioUI(isMuted ? "Muted" : currentLabel, !isMuted);
+    });
+
+
+    /* ==========================================================================
+       3. BACKGROUND SNOWFALL PARTICLE SYSTEM
+       ========================================================================== */
+    const snowCanvas = document.getElementById("snow-canvas");
+    const snowCtx = snowCanvas.getContext("2d");
+    let snowflakes = [];
+
+    function resizeSnowCanvas() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeSnowCanvas);
+    resizeSnowCanvas();
+
+    for (let i = 0; i < 75; i++) {
+      snowflakes.push({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 3 + 1.2,
+        speedY: Math.random() * 1.1 + 0.4,
+        speedX: Math.random() * 0.6 - 0.3,
+        opacity: Math.random() * 0.6 + 0.25
+      });
+    }
+
+    function animateSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      snowflakes.forEach(flake => {
+        flake.y += flake.speedY;
+        flake.x += flake.speedX;
+        if (flake.y > snowCanvas.height) {
+          flake.y = -5;
+          flake.x = Math.random() * snowCanvas.width;
+        }
+        if (flake.x > snowCanvas.width) flake.x = 0;
+        if (flake.x < 0) flake.x = snowCanvas.width;
+
+        snowCtx.beginPath();
+        snowCtx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(255, 253, 247, ${flake.opacity})`;
+        snowCtx.fill();
+      });
+      requestAnimationFrame(animateSnow);
+    }
+    animateSnow();
+
+
+    /* ==========================================================================
+       4. LOADING SCREEN & NAME ENTRY TRANSITION
+       ========================================================================== */
+    const loadingBar = document.getElementById("loading-progress-bar");
+    const loadingText = document.getElementById("loading-status-text");
+    const nameEntryWrapper = document.getElementById("name-entry-wrapper");
+    const nameInput = document.getElementById("recipient-name-input");
+    const nameErrorHint = document.getElementById("name-error-hint");
+    const enterBtn = document.getElementById("enter-app-btn");
+    const loadingScreen = document.getElementById("loading-screen");
+    const gameSection = document.getElementById("game-section");
+    const cardsSection = document.getElementById("cards-section");
+
+    let emptySubmitAttempts = 0;
+    let loadPercent = 0;
+    const loadInterval = setInterval(() => {
+      loadPercent += Math.floor(Math.random() * 18) + 10;
+      if (loadPercent >= 100) {
+        loadPercent = 100;
+        clearInterval(loadInterval);
+        loadingBar.style.width = "100%";
+        loadingText.textContent = "Your Christmas gift is ready! Who is opening it?";
+        document.getElementById("loading-bar-container").classList.add("hidden");
+        nameEntryWrapper.classList.remove("hidden");
+        nameEntryWrapper.classList.add("flex");
+        setTimeout(() => nameInput.focus(), 100);
+      } else {
+        loadingBar.style.width = `${loadPercent}%`;
+      }
+    }, 180);
+
+    function startExperienceWithName() {
+      const rawName = nameInput.value.trim();
+
+      // Gently nudge once if left empty, or allow continuing as "Friend" on second click
+      if (!rawName && emptySubmitAttempts === 0) {
+        emptySubmitAttempts++;
+        nameErrorHint.classList.remove("hidden");
+        nameInput.classList.add("shake-effect");
+        setTimeout(() => nameInput.classList.remove("shake-effect"), 400);
+        nameInput.focus();
+        return;
+      }
+
+      recipientName = rawName || "Friend";
+
+      // Update personalized greetings in the game and cards section
+      document.getElementById("game-player-greeting").textContent = `Good luck, ${recipientName}!`;
+      document.getElementById("cards-personalized-heading").textContent = `Merry Christmas, ${recipientName}!`;
+
+      // Unlock & play Intro Song
+      playIntroSong();
+
+      // Fade out Loading Screen & reveal Stage 2 (5-Level Mini-Game)
+      loadingScreen.classList.add("opacity-0", "pointer-events-none");
+      setTimeout(() => {
+        loadingScreen.classList.add("hidden");
+        gameSection.classList.remove("hidden");
+        resizeGameCanvas();
+        setupLevelBanner(1);
+      }, 650);
+    }
+
+    enterBtn.addEventListener("click", startExperienceWithName);
+    nameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        startExperienceWithName();
+      }
+    });
+
+
+    /* ==========================================================================
+       5. 5-LEVEL MINI-GAME: "CATCH THE FALLING STARS & ORNAMENTS"
+       ========================================================================== */
+    const LEVELS_CONFIG = [
+      {
+        level: 1,
+        target: 5,
+        spawnInterval: 950,
+        minSpeed: 2.3,
+        maxSpeed: 3.4,
+        goldChance: 0.1,
+        coalChance: 0.0,
+        title: "Warming Up!",
+        desc: "Catch 5 falling stars and ornaments with your Santa hat!",
+        tip: "Catch 5 Stars!"
+      },
+      {
+        level: 2,
+        target: 7,
+        spawnInterval: 800,
+        minSpeed: 3.0,
+        maxSpeed: 4.3,
+        goldChance: 0.15,
+        coalChance: 0.0,
+        title: "Snowflake Breeze",
+        desc: "Wow! ang galing naman.",
+        tip: "Catch 7 Stars!"
+      },
+      {
+        level: 3,
+        target: 9,
+        spawnInterval: 700,
+        minSpeed: 3.6,
+        maxSpeed: 5.0,
+        goldChance: 0.25,
+        coalChance: 0.0,
+        title: "Golden Starlight",
+        desc: "Ang galing mo talaga!.",
+        tip: "Gold Star = +2!"
+      },
+      {
+        level: 4,
+        target: 11,
+        spawnInterval: 620,
+        minSpeed: 4.1,
+        maxSpeed: 5.6,
+        goldChance: 0.25,
+        coalChance: 0.22,
+        title: "Watch Out for Coal!",
+        desc: "now let's see if you can dodge the coal!",
+        tip: "Avoid Coal (-1)!"
+      },
+      {
+        level: 5,
+        target: 15,
+        spawnInterval: 500,
+        minSpeed: 4.6,
+        maxSpeed: 6.4,
+        goldChance: 0.32,
+        coalChance: 0.18,
+        title: "Final Holiday Rush!",
+        desc: "Final Level! Galing naman",
+        tip: "Final Level: 15!"
+      }
+    ];
+
+    const gameCanvas = document.getElementById("game-canvas");
+    const gameCtx = gameCanvas.getContext("2d");
+    const gameArena = document.getElementById("game-arena");
+    const levelBanner = document.getElementById("level-banner");
+
+    let currentLevelIdx = 0;
+    let levelScore = 0;
+    let isGameRunning = false;
+    let fallingItems = [];
+    let burstParticles = [];
+    let lastSpawnTime = 0;
+    let gameAnimId = null;
+
+    // Player Santa Hat Catcher
+    const player = {
+      x: 200,
+      y: 300,
+      width: 78,
+      height: 52,
+      targetX: 200
+    };
+
+    function resizeGameCanvas() {
+      const rect = gameArena.getBoundingClientRect();
+      gameCanvas.width = rect.width;
+      gameCanvas.height = rect.height;
+      player.y = gameCanvas.height - 56;
+      player.x = Math.min(Math.max(player.x, player.width / 2), gameCanvas.width - player.width / 2);
+      player.targetX = player.x;
+    }
+    window.addEventListener("resize", resizeGameCanvas);
+
+    // Mouse & Touch Controls for the Catcher
+    function updatePlayerTargetFromClientX(clientX) {
+      const rect = gameCanvas.getBoundingClientRect();
+      const relX = clientX - rect.left;
+      const halfW = player.width / 2;
+      player.targetX = Math.max(halfW, Math.min(gameCanvas.width - halfW, relX));
+    }
+
+    gameArena.addEventListener("mousemove", (e) => {
+      updatePlayerTargetFromClientX(e.clientX);
+    });
+
+    gameArena.addEventListener("touchstart", (e) => {
+      if (e.touches.length > 0) updatePlayerTargetFromClientX(e.touches[0].clientX);
+    }, { passive: true });
+
+    gameArena.addEventListener("touchmove", (e) => {
+      if (e.touches.length > 0) updatePlayerTargetFromClientX(e.touches[0].clientX);
+    }, { passive: true });
+
+    // Keyboard Arrow Support
+    const keysDown = {};
+    window.addEventListener("keydown", (e) => { keysDown[e.key] = true; });
+    window.addEventListener("keyup", (e) => { keysDown[e.key] = false; });
+
+    function setupLevelBanner(levelNumber) {
+      const cfg = LEVELS_CONFIG[levelNumber - 1];
+      currentLevelIdx = levelNumber - 1;
+      levelScore = 0;
+      fallingItems = [];
+      burstParticles = [];
+      isGameRunning = false;
+
+      // Update HUD
+      document.getElementById("hud-level").textContent = cfg.level;
+      document.getElementById("hud-score").textContent = "0";
+      document.getElementById("hud-target").textContent = cfg.target;
+      document.getElementById("hud-tip").textContent = cfg.tip;
+
+      // Update Banner
+      document.getElementById("banner-badge").textContent = `Level ${cfg.level} of 5`;
+      document.getElementById("banner-title").textContent = cfg.title;
+      document.getElementById("banner-desc").textContent = `${recipientName}, ${cfg.desc.charAt(0).toLowerCase() + cfg.desc.slice(1)}`;
+      document.getElementById("start-level-btn").textContent = `Start Level ${cfg.level}`;
+
+      levelBanner.classList.remove("hidden", "opacity-0", "pointer-events-none");
+    }
+
+    document.getElementById("start-level-btn").addEventListener("click", () => {
+      levelBanner.classList.add("opacity-0", "pointer-events-none");
+      setTimeout(() => levelBanner.classList.add("hidden"), 250);
+      isGameRunning = true;
+      lastSpawnTime = performance.now();
+      if (!gameAnimId) gameLoop(performance.now());
+    });
+
+    function spawnFallingItem(cfg) {
+      const margin = 32;
+      const x = margin + Math.random() * (gameCanvas.width - margin * 2);
+      const roll = Math.random();
+      let type = "ornament"; // default red/green ornament or star (+1)
+      if (roll < cfg.coalChance) {
+        type = "coal"; // -1 point
+      } else if (roll < cfg.coalChance + cfg.goldChance) {
+        type = "gold"; // +2 points
+      } else if (Math.random() < 0.5) {
+        type = "star"; // +1 point
+      }
+
+      const ornamentColors = ["#ef4444", "#10b981", "#38bdf8", "#f43f5e"];
+      fallingItems.push({
+        x,
+        y: -25,
+        radius: type === "gold" ? 19 : 16,
+        speed: cfg.minSpeed + Math.random() * (cfg.maxSpeed - cfg.minSpeed),
+        type,
+        color: ornamentColors[Math.floor(Math.random() * ornamentColors.length)],
+        angle: 0,
+        spin: (Math.random() - 0.5) * 0.08
+      });
+    }
+
+    function createBurst(x, y, color, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+        const spd = Math.random() * 3.5 + 1.5;
+        burstParticles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          alpha: 1,
+          size: Math.random() * 3.5 + 2,
+          color
+        });
+      }
+    }
+
+    function drawStarShape(ctx, cx, cy, spikes, outerRadius, innerRadius, fillColor, glowColor) {
+      let rot = (Math.PI / 2) * 3;
+      let x = cx;
+      let y = cy;
+      const step = Math.PI / spikes;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerRadius);
+      for (let i = 0; i < spikes; i++) {
+        x = cx + Math.cos(rot) * outerRadius;
+        y = cy + Math.sin(rot) * outerRadius;
+        ctx.lineTo(x, y);
+        rot += step;
+
+        x = cx + Math.cos(rot) * innerRadius;
+        y = cy + Math.sin(rot) * innerRadius;
+        ctx.lineTo(x, y);
+        rot += step;
+      }
+      ctx.lineTo(cx, cy - outerRadius);
+      ctx.closePath();
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = fillColor;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSantaHatCatcher(ctx, x, y, w, h) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Subtle golden catch aura
+      ctx.beginPath();
+      ctx.ellipse(0, 4, w * 0.52, 12, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(253, 230, 138, 0.18)";
+      ctx.fill();
+
+      // Red Hat Cone (inverted/open upward like a basket to catch stars!)
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.44, 0);
+      ctx.quadraticCurveTo(-w * 0.15, h * 0.95, w * 0.15, h * 0.85);
+      ctx.lineTo(w * 0.44, 0);
+      ctx.closePath();
+      ctx.fillStyle = "#dc2626";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#fca5a5";
+      ctx.stroke();
+
+      // White Pom-Pom at bottom tip
+      ctx.beginPath();
+      ctx.arc(w * 0.15, h * 0.86, 9, 0, Math.PI * 2);
+      ctx.fillStyle = "#fffdf7";
+      ctx.fill();
+
+      // Fluffy White Rim at Top (Catch Zone)
+      ctx.beginPath();
+      ctx.roundRect(-w * 0.5, -9, w, 18, 9);
+      ctx.fillStyle = "#fffdf7";
+      ctx.shadowColor = "rgba(255,255,255,0.4)";
+      ctx.shadowBlur = 8;
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function gameLoop(timestamp) {
+      gameCtx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+
+      // Handle keyboard left/right movement
+      if (keysDown["ArrowLeft"] || keysDown["a"]) {
+        player.targetX = Math.max(player.width / 2, player.targetX - 8);
+      }
+      if (keysDown["ArrowRight"] || keysDown["d"]) {
+        player.targetX = Math.min(gameCanvas.width - player.width / 2, player.targetX + 8);
+      }
+
+      // Smoothly interpolate Santa hat position
+      player.x += (player.targetX - player.x) * 0.28;
+
+      if (isGameRunning) {
+        const cfg = LEVELS_CONFIG[currentLevelIdx];
+
+        // Spawn falling items
+        if (timestamp - lastSpawnTime > cfg.spawnInterval) {
+          spawnFallingItem(cfg);
+          lastSpawnTime = timestamp;
+        }
+
+        // Update & draw falling items
+        for (let i = fallingItems.length - 1; i >= 0; i--) {
+          const item = fallingItems[i];
+          item.y += item.speed;
+          item.angle += item.spin;
+
+          // Draw Item
+          gameCtx.save();
+          gameCtx.translate(item.x, item.y);
+          gameCtx.rotate(item.angle);
+
+          if (item.type === "gold") {
+            drawStarShape(gameCtx, 0, 0, 5, 20, 9, "#fde047", "#f59e0b");
+          } else if (item.type === "star") {
+            drawStarShape(gameCtx, 0, 0, 5, 16, 7, "#fef08a", "#fbbf24");
+          } else if (item.type === "coal") {
+            // Dark jagged Coal lump
+            gameCtx.beginPath();
+            gameCtx.arc(0, 0, 15, 0, Math.PI * 2);
+            gameCtx.fillStyle = "#1f2937";
+            gameCtx.fill();
+            gameCtx.lineWidth = 2;
+            gameCtx.strokeStyle = "#ef4444";
+            gameCtx.stroke();
+            gameCtx.fillStyle = "#fca5a5";
+            gameCtx.font = "bold 11px Inter";
+            gameCtx.textAlign = "center";
+            gameCtx.textBaseline = "middle";
+            gameCtx.fillText("-1", 0, 1);
+          } else {
+            // Christmas Ornament Ball
+            gameCtx.beginPath();
+            gameCtx.arc(0, 0, 14, 0, Math.PI * 2);
+            gameCtx.fillStyle = item.color;
+            gameCtx.fill();
+            // Shine reflection
+            gameCtx.beginPath();
+            gameCtx.arc(-4, -4, 4, 0, Math.PI * 2);
+            gameCtx.fillStyle = "rgba(255,255,255,0.45)";
+            gameCtx.fill();
+            // Gold Ornament Cap
+            gameCtx.fillStyle = "#fbbf24";
+            gameCtx.fillRect(-4, -18, 8, 5);
+          }
+          gameCtx.restore();
+
+          // Collision Detection with Santa Hat Rim
+          const hitY = Math.abs(item.y - player.y) < 22;
+          const hitX = Math.abs(item.x - player.x) < (player.width * 0.52 + item.radius * 0.5);
+
+          if (hitY && hitX) {
+            fallingItems.splice(i, 1);
+
+            if (item.type === "coal") {
+              levelScore = Math.max(0, levelScore - 1);
+              playCatchSfx("coal");
+              createBurst(item.x, player.y, "#ef4444", 12);
+              gameArena.classList.remove("shake-effect");
+              void gameArena.offsetWidth; // trigger reflow
+              gameArena.classList.add("shake-effect");
+            } else if (item.type === "gold") {
+              levelScore = Math.min(cfg.target, levelScore + 2);
+              playCatchSfx("gold");
+              createBurst(item.x, player.y, "#fde047", 20);
+            } else {
+              levelScore = Math.min(cfg.target, levelScore + 1);
+              playCatchSfx("star");
+              createBurst(item.x, player.y, "#fef9c3", 14);
+            }
+
+            document.getElementById("hud-score").textContent = levelScore;
+
+            // Check if Level Target Reached!
+            if (levelScore >= cfg.target) {
+              isGameRunning = false;
+              createBurst(player.x, player.y - 20, "#fde047", 30);
+
+              if (cfg.level < 5) {
+                // Advance to next level (1 -> 2 -> 3 -> 4 -> 5)
+                setTimeout(() => {
+                  setupLevelBanner(cfg.level + 1);
+                }, 550);
+              } else {
+                // Completed Level 5! Trigger Golden Glow & Reveal 3 Cards
+                setTimeout(() => {
+                  completeGameAndRevealCards();
+                }, 600);
+              }
+            }
+            continue;
+          }
+
+          // Remove items that fell off the bottom
+          if (item.y > gameCanvas.height + 30) {
+            fallingItems.splice(i, 1);
+          }
+        }
+      }
+
+      // Update & Draw Sparkle Burst Particles
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const p = burstParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= 0.03;
+        if (p.alpha <= 0) {
+          burstParticles.splice(i, 1);
+          continue;
+        }
+        gameCtx.save();
+        gameCtx.globalAlpha = p.alpha;
+        gameCtx.beginPath();
+        gameCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        gameCtx.fillStyle = p.color;
+        gameCtx.fill();
+        gameCtx.restore();
+      }
+
+      // Draw Player Santa Hat
+      drawSantaHatCatcher(gameCtx, player.x, player.y, player.width, player.height);
+
+      gameAnimId = requestAnimationFrame(gameLoop);
+    }
+
+    function completeGameAndRevealCards() {
+      const glowOverlay = document.getElementById("win-glow-overlay");
+      glowOverlay.classList.remove("win-flash-active");
+      void glowOverlay.offsetWidth;
+      glowOverlay.classList.add("win-flash-active");
+
+      playCatchSfx("gold");
+
+      gameSection.classList.add("opacity-0");
+      setTimeout(() => {
+        gameSection.classList.add("hidden");
+        gameSection.classList.remove("opacity-0");
+        cardsSection.classList.remove("hidden");
+      }, 650);
+    }
+
+    // Skip Game Button (Helpful for quick testing or re-reading cards)
+    document.getElementById("skip-game-btn").addEventListener("click", () => {
+      isGameRunning = false;
+      completeGameAndRevealCards();
+    });
+
+    // Replay Mini-Game Button on the Cards Screen
+    document.getElementById("replay-game-btn").addEventListener("click", () => {
+      cardsSection.classList.add("hidden");
+      gameSection.classList.remove("hidden");
+      resizeGameCanvas();
+      setupLevelBanner(1);
+    });
+
+
+    /* ==========================================================================
+       6. LETTER MODAL INTERACTION & INDIVIDUAL SONG SWITCHING
+       ========================================================================== */
+    const letterModal = document.getElementById("letter-modal");
+    const letterPaper = document.getElementById("letter-paper");
+
+    function openLetterCard(cardIndex) {
+      const data = LETTERS_DATA[cardIndex];
+      if (!data) return;
+
+      // Populate Letter Modal Content with personalized {NAME}
+      document.getElementById("modal-card-tag").textContent = data.cardTag;
+      document.getElementById("modal-letter-title").textContent = personalizeText(data.title);
+      document.getElementById("modal-letter-body").textContent = personalizeText(data.message);
+      document.getElementById("modal-letter-signoff").textContent = personalizeText(data.signOff);
+
+      // Switch Audio: Pause Intro Song & Play This Card's Specific Song
+      playCardSong(cardIndex);
+
+      // Animate Modal Open
+      letterModal.classList.remove("hidden");
+      letterModal.classList.add("flex");
+      requestAnimationFrame(() => {
+        letterModal.classList.remove("opacity-0");
+        letterPaper.classList.remove("scale-95");
+        letterPaper.classList.add("scale-100");
+      });
+    }
+
+    function closeLetterModal() {
+      letterModal.classList.add("opacity-0");
+      letterPaper.classList.remove("scale-100");
+      letterPaper.classList.add("scale-95");
+
+      // Stop the Card's Song & Resume the Main Background Intro Song
+      playIntroSong();
+
+      setTimeout(() => {
+        letterModal.classList.add("hidden");
+        letterModal.classList.remove("flex");
+      }, 280);
+    }
+
+    document.getElementById("close-letter-btn").addEventListener("click", closeLetterModal);
+    document.getElementById("back-to-cards-btn").addEventListener("click", closeLetterModal);
+
+    // Close modal if user clicks outside the letter paper
+    letterModal.addEventListener("click", (e) => {
+      if (e.target === letterModal) {
+        closeLetterModal();
+      }
+    });
+  </script>
+</body>
+</html>
